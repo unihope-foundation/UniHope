@@ -1,21 +1,20 @@
 import { query } from "./_generated/server";
+import { requireAdmin } from "./lib/adminAuth";
 
 /**
  * Minimal authenticated identity verification test query.
- * Throws "Not authenticated" if unauthenticated.
- * Returns identity claims if called with a valid Clerk JWT.
+ * Restricted to active administrators via requireAdmin.
  */
 export const getViewerIdentity = query({
   args: {},
   handler: async (ctx) => {
+    const admin = await requireAdmin(ctx, ["owner", "admin", "viewer"]);
     const identity = await ctx.auth.getUserIdentity();
-    if (!identity) {
-      throw new Error("Not authenticated");
-    }
     return {
-      subject: identity.subject,
-      email: identity.email,
-      name: identity.name,
+      subject: identity?.subject ?? admin.clerkUserId,
+      email: identity?.email ?? admin.email,
+      name: identity?.name ?? admin.fullName,
+      role: admin.role,
     };
   },
 });

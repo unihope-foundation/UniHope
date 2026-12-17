@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { ArrowUpRight, X, ChevronLeft, ChevronRight, FolderOpen, ArrowLeft } from "lucide-react";
 import {
   ContainerAnimated,
   ContainerScroll,
@@ -20,92 +22,192 @@ export interface GalleryPhoto {
   src: string;
   alt: string;
   caption: string;
+  description?: string;
   tag: string;
+  album?: string;
 }
 
-const GALLERY_PHOTOS: GalleryPhoto[] = [
+const BLOOD_DONATION_PHOTOS: GalleryPhoto[] = [
   {
-    id: "01",
-    src: "/gallery/gallery-01.jpg",
-    alt: "UNIHOPE Foundation community outreach moments in Chennai",
-    caption: "Community Outreach Drive",
-    tag: "Chennai Outreach",
+    id: "blood-01",
+    src: "/gallery/Blood-Donate/gallery-01.jpg",
+    alt: "UNIHOPE Foundation blood donation camp team in Chennai",
+    caption: "Blood Donation Camp Team",
+    tag: "Blood Donation",
+    album: "Blood Donation",
   },
   {
-    id: "02",
-    src: "/gallery/gallery-02.jpg",
-    alt: "UNIHOPE volunteers and coordinators engaging with local families",
-    caption: "Volunteer Field Engagement",
-    tag: "Volunteers",
+    id: "blood-02",
+    src: "/gallery/Blood-Donate/gallery-02.jpg",
+    alt: "UNIHOPE volunteers at blood donation drive",
+    caption: "Volunteer Blood Drive",
+    tag: "Blood Donation",
+    album: "Blood Donation",
   },
   {
-    id: "03",
-    src: "/gallery/gallery-03.jpg",
-    alt: "UNIHOPE Foundation educational and welfare support session",
-    caption: "Learning & Welfare Support",
-    tag: "Education",
+    id: "blood-03",
+    src: "/gallery/Blood-Donate/gallery-03.jpg",
+    alt: "UNIHOPE Foundation blood donation awareness session",
+    caption: "Donor Awareness & Registration",
+    tag: "Blood Donation",
+    album: "Blood Donation",
   },
   {
-    id: "04",
-    src: "/gallery/gallery-04.jpg",
-    alt: "UNIHOPE community gathering and distribution event",
-    caption: "Community Distribution Drive",
-    tag: "Community Care",
+    id: "blood-04",
+    src: "/gallery/Blood-Donate/gallery-04.jpg",
+    alt: "UNIHOPE community blood donation coordinators",
+    caption: "Camp Coordination Team",
+    tag: "Blood Donation",
+    album: "Blood Donation",
   },
   {
-    id: "05",
-    src: "/gallery/gallery-05.jpg",
-    alt: "UNIHOPE Foundation coordinators serving underserved neighbourhoods",
-    caption: "Grassroots Coordination",
-    tag: "Field Work",
+    id: "blood-05",
+    src: "/gallery/Blood-Donate/gallery-05.jpg",
+    alt: "UNIHOPE Foundation donors with appreciation certificates",
+    caption: "Donor Appreciation",
+    tag: "Blood Donation",
+    album: "Blood Donation",
   },
   {
-    id: "06",
-    src: "/gallery/gallery-06.jpg",
-    alt: "UNIHOPE youth and community empowerment initiative",
-    caption: "Empowering Communities",
-    tag: "Impact",
+    id: "blood-06",
+    src: "/gallery/Blood-Donate/gallery-06.jpg",
+    alt: "Medical team assisting blood donor at UNIHOPE camp",
+    caption: "Safe Blood Collection",
+    tag: "Blood Donation",
+    album: "Blood Donation",
   },
   {
-    id: "07",
-    src: "/gallery/gallery-07.jpg",
-    alt: "UNIHOPE Foundation medical and humanitarian aid activity",
-    caption: "Health & Humanitarian Aid",
-    tag: "Healthcare",
+    id: "blood-07",
+    src: "/gallery/Blood-Donate/gallery-07.jpg",
+    alt: "Donor health screening before blood donation",
+    caption: "Pre-Donation Screening",
+    tag: "Blood Donation",
+    album: "Blood Donation",
   },
   {
-    id: "08",
-    src: "/gallery/gallery-08.jpg",
-    alt: "UNIHOPE volunteers collaborating on neighbourhood support",
-    caption: "Together for Hope",
-    tag: "Teamwork",
+    id: "blood-08",
+    src: "/gallery/Blood-Donate/gallery-08.jpg",
+    alt: "Medical staff checking vitals at blood donation camp",
+    caption: "Medical Care & Vitals Check",
+    tag: "Blood Donation",
+    album: "Blood Donation",
   },
   {
-    id: "09",
-    src: "/gallery/gallery-09.jpg",
-    alt: "UNIHOPE Foundation children and family support program",
-    caption: "Supporting Families & Youth",
-    tag: "Welfare",
+    id: "blood-09",
+    src: "/gallery/Blood-Donate/gallery-09.jpg",
+    alt: "Doctor examining volunteer donor at UNIHOPE camp",
+    caption: "Clinical Support Team",
+    tag: "Blood Donation",
+    album: "Blood Donation",
   },
   {
-    id: "10",
-    src: "/gallery/gallery-10.jpg",
-    alt: "UNIHOPE Foundation Vadapalani community service milestone",
-    caption: "Serving Across Tamil Nadu",
-    tag: "Milestones",
+    id: "blood-10",
+    src: "/gallery/Blood-Donate/gallery-10.jpg",
+    alt: "UNIHOPE Foundation blood donation camp milestone in Chennai",
+    caption: "Community Blood Drive Milestone",
+    tag: "Blood Donation",
+    album: "Blood Donation",
   },
 ];
 
-// Split into 3 columns for the 3D scroll showcase
-const COL_1 = [GALLERY_PHOTOS[0], GALLERY_PHOTOS[3], GALLERY_PHOTOS[6], GALLERY_PHOTOS[9]];
-const COL_2 = [GALLERY_PHOTOS[1], GALLERY_PHOTOS[4], GALLERY_PHOTOS[7]];
-const COL_3 = [GALLERY_PHOTOS[2], GALLERY_PHOTOS[5], GALLERY_PHOTOS[8]];
+const EDUCATION_DONATION_FILES = [
+  "IMG_7003.JPG",
+  "IMG_7006.JPG",
+  "IMG_7021.JPG",
+  "IMG_7029.JPG",
+  "IMG_7032.JPG",
+  "IMG_7034.JPG",
+  "IMG_7052.JPG",
+  "IMG_7073.JPG",
+  "IMG_7096.JPG",
+  "IMG_7114.JPG",
+  "IMG_7124.JPG",
+  "IMG_7132.JPG",
+  "IMG_7134.JPG",
+  "IMG_7141.JPG",
+  "IMG_7150.JPG",
+  "IMG_7156.JPG",
+  "IMG_7161.JPG",
+  "IMG_7170.JPG",
+  "IMG_7172.JPG",
+  "IMG_7189.JPG",
+  "IMG_7207.JPG",
+  "IMG_7211.JPG",
+];
+
+const EDUCATION_DONATION_PHOTOS: GalleryPhoto[] = EDUCATION_DONATION_FILES.map(
+  (filename, idx) => ({
+    id: `edu-${idx + 1}`,
+    src: `/gallery/Education-Donation/${filename}`,
+    alt: `UNIHOPE Foundation Education Donation drive moment ${idx + 1}`,
+    caption: `Education Support Drive #${idx + 1}`,
+    tag: "Education Donation",
+    album: "Education Donation",
+  }),
+);
+
+const GALLERY_PHOTOS: GalleryPhoto[] = [
+  ...BLOOD_DONATION_PHOTOS,
+  ...EDUCATION_DONATION_PHOTOS,
+];
 
 export function Gallery() {
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+  const [selectedAlbum, setSelectedAlbum] = useState<string | null>(null);
+  const publishedDocs = useQuery(api.gallery.getPublishedGallery);
+
+  const photos: GalleryPhoto[] = useMemo(() => {
+    if (publishedDocs && publishedDocs.length > 0) {
+      const dynamicPhotos: GalleryPhoto[] = publishedDocs.map((doc) => ({
+        id: String(doc._id),
+        src: doc.url,
+        alt: doc.altText,
+        caption: doc.title,
+        description: doc.description,
+        tag: doc.category,
+        album: doc.albumName || doc.category,
+      }));
+      return [...dynamicPhotos, ...GALLERY_PHOTOS];
+    }
+    return GALLERY_PHOTOS;
+  }, [publishedDocs]);
+
+  const { col1, col2, col3 } = useMemo(() => {
+    const showcase = photos.slice(0, 12);
+    const c1: GalleryPhoto[] = [];
+    const c2: GalleryPhoto[] = [];
+    const c3: GalleryPhoto[] = [];
+    showcase.forEach((p, i) => {
+      if (i % 3 === 0) c1.push(p);
+      else if (i % 3 === 1) c2.push(p);
+      else c3.push(p);
+    });
+    return { col1: c1, col2: c2, col3: c3 };
+  }, [photos]);
+
+  const folderGroups = useMemo(() => {
+    const map = new Map<string, GalleryPhoto[]>();
+    for (const p of photos) {
+      const key = p.album || p.tag;
+      const list = map.get(key) ?? [];
+      list.push(p);
+      map.set(key, list);
+    }
+    return Array.from(map.entries()).map(([name, items]) => ({
+      name,
+      count: items.length,
+      cover: items[0],
+      items,
+    }));
+  }, [photos]);
+
+  const visibleArchivePhotos = useMemo(() => {
+    if (!selectedAlbum) return [];
+    return photos.filter((p) => (p.album || p.tag) === selectedAlbum);
+  }, [photos, selectedAlbum]);
 
   const openLightbox = (photoId: string) => {
-    const idx = GALLERY_PHOTOS.findIndex((p) => p.id === photoId);
+    const idx = photos.findIndex((p) => p.id === photoId);
     if (idx !== -1) setSelectedIdx(idx);
   };
 
@@ -113,13 +215,13 @@ export function Gallery() {
 
   const handlePrev = () => {
     setSelectedIdx((prev) =>
-      prev === null ? null : prev === 0 ? GALLERY_PHOTOS.length - 1 : prev - 1
+      prev === null ? null : prev === 0 ? photos.length - 1 : prev - 1
     );
   };
 
   const handleNext = () => {
     setSelectedIdx((prev) =>
-      prev === null ? null : prev === GALLERY_PHOTOS.length - 1 ? 0 : prev + 1
+      prev === null ? null : prev === photos.length - 1 ? 0 : prev + 1
     );
   };
 
@@ -155,7 +257,7 @@ export function Gallery() {
             <GalleryContainer className="gap-2.5 sm:gap-4">
               {/* Column 1 */}
               <GalleryCol yRange={["0%", "-18%"]} className="gap-2.5 sm:gap-4">
-                {COL_1.map((photo) => (
+                {col1.map((photo) => (
                   <button
                     key={photo.id}
                     type="button"
@@ -166,6 +268,7 @@ export function Gallery() {
                       src={photo.src}
                       alt={photo.alt}
                       fill
+                      unoptimized={photo.src.startsWith("http")}
                       sizes="(max-width: 640px) 33vw, 380px"
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
@@ -176,7 +279,7 @@ export function Gallery() {
 
               {/* Column 2 */}
               <GalleryCol yRange={["-10%", "8%"]} className="gap-2.5 sm:gap-4">
-                {COL_2.map((photo) => (
+                {col2.map((photo) => (
                   <button
                     key={photo.id}
                     type="button"
@@ -187,6 +290,7 @@ export function Gallery() {
                       src={photo.src}
                       alt={photo.alt}
                       fill
+                      unoptimized={photo.src.startsWith("http")}
                       sizes="(max-width: 640px) 33vw, 380px"
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
@@ -197,7 +301,7 @@ export function Gallery() {
 
               {/* Column 3 */}
               <GalleryCol yRange={["0%", "-14%"]} className="gap-2.5 sm:gap-4">
-                {COL_3.map((photo) => (
+                {col3.map((photo) => (
                   <button
                     key={photo.id}
                     type="button"
@@ -208,6 +312,7 @@ export function Gallery() {
                       src={photo.src}
                       alt={photo.alt}
                       fill
+                      unoptimized={photo.src.startsWith("http")}
                       sizes="(max-width: 640px) 33vw, 380px"
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
@@ -231,49 +336,108 @@ export function Gallery() {
       {/* 4. FULL PHOTO ARCHIVE GRID (CLICK TO ZOOM)                */}
       {/* ========================================================= */}
       <section className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6">
           <div>
             <span className="text-[11px] sm:text-xs font-bold tracking-[0.18em] uppercase text-[#2E7D32]">
               Field Archive
             </span>
             <h2 className="mt-2 font-outfit text-2xl sm:text-4xl font-bold tracking-tight text-[#0A2540]">
-              All Captured Moments
+              {selectedAlbum ? selectedAlbum : "Event & Activity Folders"}
             </h2>
           </div>
-          <p className="text-sm text-[#43474F] max-w-md">
-            Click any photograph to view it full-screen.
-          </p>
+          {selectedAlbum ? (
+            <button
+              type="button"
+              onClick={() => setSelectedAlbum(null)}
+              className="inline-flex items-center gap-2 self-start sm:self-auto rounded-full border border-[#D9D3C5] bg-white px-4 py-2 text-xs font-semibold text-[#0A2540] hover:bg-slate-50 cursor-pointer"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to All Folders
+            </button>
+          ) : (
+            <p className="text-sm text-[#43474F] max-w-md">
+              Select a folder to browse photographs from each UNIHOPE initiative.
+            </p>
+          )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-          {GALLERY_PHOTOS.map((photo, idx) => (
-            <button
-              key={photo.id}
-              type="button"
-              onClick={() => setSelectedIdx(idx)}
-              className="group relative overflow-hidden rounded-2xl border border-[#D9D3C5] bg-white text-left shadow-xs transition duration-300 hover:-translate-y-1 hover:shadow-lg cursor-pointer"
-            >
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0A2540]">
-                <Image
-                  src={photo.src}
-                  alt={photo.alt}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <span className="absolute top-3 left-3 rounded-full bg-[#0A2540]/85 backdrop-blur-sm px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#EAA945]">
-                  {photo.tag}
-                </span>
-              </div>
-              <div className="flex items-center justify-between px-5 py-4">
-                <span className="font-outfit text-base font-semibold text-[#0A2540]">
-                  {photo.caption}
-                </span>
-                <ArrowUpRight className="h-4 w-4 text-[#2E7D32] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </div>
-            </button>
-          ))}
-        </div>
+        {!selectedAlbum ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {folderGroups.map((folder) => (
+              <button
+                key={folder.name}
+                type="button"
+                onClick={() => setSelectedAlbum(folder.name)}
+                className="group relative overflow-hidden rounded-2xl border border-[#D9D3C5] bg-white text-left shadow-xs transition duration-300 hover:-translate-y-1 hover:shadow-lg cursor-pointer"
+              >
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0A2540]">
+                  <Image
+                    src={folder.cover.src}
+                    alt={folder.name}
+                    fill
+                    unoptimized={folder.cover.src.startsWith("http")}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0A2540]/80 via-[#0A2540]/20 to-transparent" />
+                  <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-[#0A2540]/90 backdrop-blur-sm px-3 py-1 text-[11px] font-bold text-[#EAA945]">
+                    <FolderOpen className="h-3.5 w-3.5" />
+                    {folder.count} {folder.count === 1 ? "Photo" : "Photos"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between px-5 py-4 gap-3">
+                  <div>
+                    <h3 className="font-outfit text-lg font-bold text-[#0A2540]">
+                      {folder.name}
+                    </h3>
+                    <p className="text-xs text-[#43474F] mt-0.5">
+                      Open folder to view all {folder.count} photos
+                    </p>
+                  </div>
+                  <ArrowUpRight className="h-5 w-5 shrink-0 text-[#2E7D32] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </div>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+            {visibleArchivePhotos.map((photo) => (
+              <button
+                key={photo.id}
+                type="button"
+                onClick={() => openLightbox(photo.id)}
+                className="group relative overflow-hidden rounded-2xl border border-[#D9D3C5] bg-white text-left shadow-xs transition duration-300 hover:-translate-y-1 hover:shadow-lg cursor-pointer"
+              >
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0A2540]">
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    fill
+                    unoptimized={photo.src.startsWith("http")}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute top-3 left-3 rounded-full bg-[#0A2540]/85 backdrop-blur-sm px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#EAA945]">
+                    {photo.album || photo.tag}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between px-5 py-4 gap-3">
+                  <div className="min-w-0">
+                    <span className="block font-outfit text-base font-semibold text-[#0A2540] truncate">
+                      {photo.caption}
+                    </span>
+                    {photo.description && (
+                      <span className="mt-0.5 block text-xs text-[#43474F] line-clamp-1">
+                        {photo.description}
+                      </span>
+                    )}
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-[#2E7D32] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* ========================================================= */}
@@ -309,11 +473,11 @@ export function Gallery() {
       {/* ========================================================= */}
       {/* 5. LIGHTBOX MODAL                                         */}
       {/* ========================================================= */}
-      {selectedIdx !== null && (
+      {selectedIdx !== null && photos[selectedIdx] && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={GALLERY_PHOTOS[selectedIdx].caption}
+          aria-label={photos[selectedIdx].caption}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
           onClick={closeLightbox}
         >
@@ -344,9 +508,10 @@ export function Gallery() {
           >
             <div className="relative h-[65vh] sm:h-[75vh] w-full">
               <Image
-                src={GALLERY_PHOTOS[selectedIdx].src}
-                alt={GALLERY_PHOTOS[selectedIdx].alt}
+                src={photos[selectedIdx].src}
+                alt={photos[selectedIdx].alt}
                 fill
+                unoptimized={photos[selectedIdx].src.startsWith("http")}
                 sizes="100vw"
                 className="object-contain"
               />
@@ -354,14 +519,14 @@ export function Gallery() {
             <div className="flex items-center justify-between bg-[#0A2540] px-5 py-3.5 text-white border-t border-white/10">
               <div>
                 <p className="font-outfit text-base font-semibold">
-                  {GALLERY_PHOTOS[selectedIdx].caption}
+                  {photos[selectedIdx].caption}
                 </p>
                 <p className="text-xs text-[#EAA945]">
-                  {GALLERY_PHOTOS[selectedIdx].tag}
+                  {photos[selectedIdx].album || photos[selectedIdx].tag}
                 </p>
               </div>
               <span className="text-xs text-white/70">
-                {selectedIdx + 1} / {GALLERY_PHOTOS.length}
+                {selectedIdx + 1} / {photos.length}
               </span>
             </div>
           </div>

@@ -1,5 +1,6 @@
 import { PURPOSES, type Purpose } from "@/lib/donations";
 import { HELPLINE, REG_NO } from "@/content/donate";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^\+?[0-9\s-]{10,15}$/;
@@ -9,6 +10,26 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export async function POST(request: Request) {
+  const rateLimit = await checkRateLimit(
+    request,
+    "bank-pledge",
+    Number(process.env.RATE_LIMIT_PLEDGE_PER_MIN || 10),
+    60,
+  );
+
+  if (!rateLimit.allowed) {
+    return Response.json(
+      { error: "Too many pledge requests. Please wait a moment and try again." },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": "60",
+          "X-RateLimit-Remaining": "0",
+        },
+      },
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();

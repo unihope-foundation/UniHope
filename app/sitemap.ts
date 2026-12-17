@@ -6,6 +6,7 @@ const entries = [
   { path: "/about", lastModified: "2026-10-22" },
   { path: "/our-work", lastModified: "2026-10-22" },
   { path: "/donate", lastModified: "2026-10-22" },
+  { path: "/gallery", lastModified: "2026-12-17" },
   { path: "/volunteer", lastModified: "2026-10-22" },
   { path: "/contact", lastModified: "2026-10-22" },
   { path: "/privacy-policy", lastModified: "2026-10-21" },
