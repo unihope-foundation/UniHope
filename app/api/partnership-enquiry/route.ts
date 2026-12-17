@@ -1,3 +1,5 @@
+import { checkRateLimit } from "@/lib/rate-limit";
+
 type PartnershipEnquiry = {
   organisationName: string;
   contactPerson: string;
@@ -71,6 +73,26 @@ function providerErrorDetails(value: unknown): { name: string; message: string }
 }
 
 export async function POST(request: Request) {
+  const rateLimit = await checkRateLimit(
+    request,
+    "partnership-enquiry",
+    Number(process.env.RATE_LIMIT_ENQUIRY_PER_MIN || 10),
+    60,
+  );
+
+  if (!rateLimit.allowed) {
+    return Response.json(
+      { error: "Too many enquiry submissions. Please wait a moment and try again." },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": "60",
+          "X-RateLimit-Remaining": "0",
+        },
+      },
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();

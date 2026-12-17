@@ -13,8 +13,10 @@ import type * as authTest from "../authTest.js";
 import type * as dashboard from "../dashboard.js";
 import type * as donations from "../donations.js";
 import type * as emailTemplates from "../emailTemplates.js";
+import type * as gallery from "../gallery.js";
 import type * as http from "../http.js";
 import type * as lib_adminAuth from "../lib/adminAuth.js";
+import type * as lib_galleryValidation from "../lib/galleryValidation.js";
 import type * as lib_helpers from "../lib/helpers.js";
 import type * as pdfReceipt from "../pdfReceipt.js";
 
@@ -30,8 +32,10 @@ declare const fullApi: ApiFromModules<{
   dashboard: typeof dashboard;
   donations: typeof donations;
   emailTemplates: typeof emailTemplates;
+  gallery: typeof gallery;
   http: typeof http;
   "lib/adminAuth": typeof lib_adminAuth;
+  "lib/galleryValidation": typeof lib_galleryValidation;
   "lib/helpers": typeof lib_helpers;
   pdfReceipt: typeof pdfReceipt;
 }>;

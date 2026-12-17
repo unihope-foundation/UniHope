@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import miniclassImg from "@/assets/miniclass.svg";
 import studentsImg from "@/assets/students.svg";
-import classImg from "@/assets/class.svg";
 import {
   Activity,
   GraduationCap,
@@ -15,6 +14,7 @@ import {
   Home as HomeIcon,
   Leaf,
   ArrowUpRight,
+  ArrowRight,
   Heart,
 } from "lucide-react";
 import { TickerRibbon } from "@/components/TickerRibbon";
@@ -256,7 +256,7 @@ export default function Home() {
       {/* ========================================================= */}
       {/* 4. WHERE YOUR HELP GOES                                   */}
       {/* ========================================================= */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:py-20 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 pt-14 pb-6 sm:pt-16 sm:pb-8 sm:px-6 lg:px-8">
         <div>
           <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] uppercase text-[#2E7D32]">
             Our Work
@@ -305,47 +305,50 @@ export default function Home() {
       {/* ========================================================= */}
       {/* 5. WHY WE STARTED                                         */}
       {/* ========================================================= */}
-      <section className="mx-auto max-w-7xl px-4 py-6 sm:py-8 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] shadow-sm flex flex-col">
-          {/* Background Image Banner */}
-          <div className="relative aspect-[16/10] sm:aspect-[1198/518] min-h-[220px] sm:min-h-[440px] w-full">
-            <Image
-              src={classImg}
-              alt="UniHope village classroom story"
-              fill
-              className="object-cover"
-            />
+      <section className="mx-auto max-w-7xl px-4 pt-2 pb-8 sm:pt-4 sm:pb-12 sm:px-6 lg:px-8">
+        {/* Top Full-Width Story Image */}
+        <div className="relative aspect-[16/10] sm:aspect-[16/8] min-h-[240px] sm:min-h-[420px] w-full overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] shadow-sm">
+          <Image
+            src="/images/why-we-started.jpg"
+            alt="UNIHOPE Foundation team and children at a community education drive"
+            fill
+            className="object-cover object-[50%_35%]"
+          />
+        </div>
+
+        {/* Bottom 2-Column Content Row */}
+        <div className="mt-8 sm:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
+          <div className="lg:col-span-6">
+            <span className="text-[11px] sm:text-xs font-bold tracking-[0.2em] uppercase text-[#2E7D32]">
+              Our Story
+            </span>
+            <h3 className="mt-2.5 text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[#0A2540] leading-[1.15]">
+              Why we started
+            </h3>
           </div>
 
-          {/* Story Card (Stacked on mobile, floating on lg) */}
-          <div className="relative lg:absolute lg:left-10 lg:top-1/2 lg:-translate-y-1/2 pt-4 sm:pt-6 lg:pt-0">
-            <div className="max-w-lg rounded-2xl sm:rounded-3xl bg-white p-6 sm:p-10 shadow-lg lg:shadow-xl border border-gray-100">
-              <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] uppercase text-[#2E7D32]">
-                Our Story
-              </span>
-              <h3 className="mt-2 text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-[#0A2540]">
-                Why we started
-              </h3>
-              <p className="mt-3 sm:mt-4 text-xs sm:text-sm lg:text-base leading-relaxed text-gray-600">
-                Our journey started from a simple conviction: no one in our
-                community should be left behind without access to basic dignity,
-                education, and health. A small group of committed individuals came
-                together to create systematic change.
-              </p>
+          <div className="lg:col-span-6">
+            <p className="text-sm sm:text-base leading-relaxed text-gray-600">
+              Our journey started from a simple conviction: no one in our
+              community should be left behind without access to basic dignity,
+              education, and health. A small group of committed individuals came
+              together to create systematic change.
+            </p>
 
-              {/* Callout Quote */}
-              <div className="mt-4 sm:mt-6 rounded-xl bg-[#F8F9FA] p-3.5 sm:p-4 border-l-3 border-[#2E7D32] italic text-xs sm:text-sm text-gray-700">
-                “The measure of a society is how it treats its most vulnerable members.”
-              </div>
-
-              <div className="mt-5 sm:mt-6">
-                <Link
-                  href="/about"
-                  className="w-full sm:w-auto inline-flex items-center justify-center rounded-full border border-gray-300 bg-white px-6 py-2.5 sm:py-2 text-xs font-semibold text-gray-800 shadow-xs transition hover:border-gray-900"
-                >
-                  Read our story
-                </Link>
-              </div>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link
+                href="/donate"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0A2540] px-6 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#0A2540]/90 active:scale-[0.98]"
+              >
+                Donate now
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/about"
+                className="inline-flex items-center justify-center rounded-full border border-gray-300 bg-white px-6 py-2.5 text-sm font-semibold text-gray-800 shadow-xs transition hover:border-gray-900 active:scale-[0.98]"
+              >
+                Read our story
+              </Link>
             </div>
           </div>
         </div>

@@ -137,6 +137,7 @@ export default function RootLayout({
           signUpUrl="/sign-up"
           signInFallbackRedirectUrl="/admin"
           signUpFallbackRedirectUrl="/admin"
+          taskUrls={{ "setup-mfa": "/sign-in/tasks/setup-mfa" }}
         >
           <ConvexClientProvider>
             <script

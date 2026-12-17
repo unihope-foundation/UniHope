@@ -1,7 +1,6 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import communityGathering from "@/assets/community-gathering.svg";
 import {
   CheckCircle2,
   ArrowUpRight,
@@ -149,12 +148,12 @@ export function AboutUs({ className = "" }: AboutUsProps) {
             </div>
           </div>
 
-          {/* Right Image Column (community-gathering.svg) */}
+          {/* Right Image Column */}
           <div className="lg:col-span-5 flex justify-center w-full">
             <div className="relative overflow-hidden rounded-[2rem] shadow-sm aspect-[454/568] w-full max-w-md mx-auto">
               <Image
-                src={communityGathering}
-                alt="Community gathering in Chennai"
+                src="/images/about-origin-story.jpg"
+                alt="UNIHOPE Foundation core committee members and students in classroom"
                 fill
                 priority
                 className="object-cover"

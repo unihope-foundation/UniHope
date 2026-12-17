@@ -1,10 +1,16 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Heart, MapPin, Phone, Mail, Clock } from "lucide-react";
+import { Heart, MapPin, Phone, Mail, Clock, Lock } from "lucide-react";
+import {
+  createInitialFooterTriggerState,
+  FOOTER_ADMIN_WINDOW_MS,
+  registerFooterLogoClick,
+  resetExpiredFooterTrigger,
+} from "@/lib/footerAdminTrigger";
 
 export interface FooterLink {
   label: string;
@@ -144,6 +150,23 @@ export function Footer({
   className = "",
 }: FooterProps) {
   const pathname = usePathname();
+  const [adminTrigger, setAdminTrigger] = useState(createInitialFooterTriggerState);
+
+  useEffect(() => {
+    if (adminTrigger.revealed || adminTrigger.windowStartMs === null) {
+      return;
+    }
+
+    const remainingMs = Math.max(
+      0,
+      FOOTER_ADMIN_WINDOW_MS - (Date.now() - adminTrigger.windowStartMs),
+    );
+    const timer = setTimeout(() => {
+      setAdminTrigger((prev) => resetExpiredFooterTrigger(prev, Date.now()));
+    }, remainingMs + 20);
+
+    return () => clearTimeout(timer);
+  }, [adminTrigger.revealed, adminTrigger.windowStartMs]);
 
   if (pathname?.startsWith("/hero-preview") || pathname?.startsWith("/admin")) {
     return null;
@@ -185,7 +208,13 @@ export function Footer({
           {/* Column 1: Brand, Tagline & Socials */}
           <div className="flex flex-col space-y-6 lg:col-span-4">
             {/* Brand Logo */}
-            <Link href="/" className="group flex items-center gap-3 select-none">
+            <Link
+              href="/"
+              onClick={() =>
+                setAdminTrigger((prev) => registerFooterLogoClick(prev, Date.now()))
+              }
+              className="group flex items-center gap-3 select-none"
+            >
               <Image
                 src="/UNIHOPE_LOGO.svg"
                 alt="UNIHOPE Foundation"
@@ -202,6 +231,16 @@ export function Footer({
                 </span>
               </div>
             </Link>
+
+            {adminTrigger.revealed && (
+              <Link
+                href="/admin"
+                className="inline-flex w-fit items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-medium text-blue-100/80 transition hover:border-white/30 hover:bg-white/10 hover:text-white"
+              >
+                <Lock className="h-3 w-3" />
+                <span>Admin Sign In</span>
+              </Link>
+            )}
 
             {/* Tagline */}
             <p className="max-w-sm text-xs sm:text-sm leading-relaxed text-blue-100/80">

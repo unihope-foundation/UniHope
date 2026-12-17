@@ -232,4 +232,28 @@ export default defineSchema({
     .index("by_timestamp", ["timestamp"])
     .index("by_admin_user_id", ["adminUserId"])
     .index("by_action", ["action"]),
+
+  // Gallery Management System (Convex File Storage)
+  galleryImages: defineTable({
+    storageId: v.id("_storage"),
+    originalFilename: v.optional(v.string()),
+    title: v.string(),
+    description: v.optional(v.string()),
+    albumName: v.optional(v.string()),
+    category: v.string(),
+    altText: v.string(),
+    sortOrder: v.number(),
+    isPublished: v.boolean(),
+    contentHash: v.optional(v.string()),
+    fileSizeBytes: v.optional(v.number()),
+    contentType: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+    createdBy: v.string(),
+  })
+    .index("by_published_order", ["isPublished", "sortOrder"])
+    .index("by_category", ["category"])
+    .index("by_album", ["albumName"])
+    .index("by_content_hash", ["contentHash"])
+    .index("by_created_at", ["createdAt"]),
 });

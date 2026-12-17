@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { SignOutButton, useAuth, useUser, useClerk, useSession } from "@clerk/nextjs";
+import { SignOutButton, TaskSetupMFA, useAuth, useUser, useClerk, useSession } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ShieldAlert, Loader2, ArrowLeft, LogOut, Clock } from "lucide-react";
+import { hasPendingClerkMfaTask } from "@/lib/footerAdminTrigger";
 
 export const ADMIN_TAB_SESSION_KEY = "unihope_admin_tab_active";
 const INACTIVITY_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes of inactivity
@@ -23,10 +24,11 @@ export default function AdminAuthGuard({
   const { signOut } = useClerk();
   const router = useRouter();
   const [tabSessionValid, setTabSessionValid] = useState<boolean | null>(null);
+  const pendingMfaTask = hasPendingClerkMfaTask(session);
 
   // 1. Tab / Browser Close Protection (sessionStorage lifecycle)
   useEffect(() => {
-    if (!session) return;
+    if (!session || pendingMfaTask) return;
     if (typeof window === "undefined") return;
 
     const checkTabSession = () => {
@@ -60,7 +62,7 @@ export default function AdminAuthGuard({
     // Scheduled asynchronously to prevent synchronous cascading re-renders in effect body
     const tick = setTimeout(checkTabSession, 0);
     return () => clearTimeout(tick);
-  }, [session, signOut, router]);
+  }, [session, pendingMfaTask, signOut, router]);
 
   // 2. Inactivity Auto-Logout (15 Minutes)
   useEffect(() => {
@@ -98,9 +100,45 @@ export default function AdminAuthGuard({
   // Redirect ONLY when Clerk has finished loading and the user is genuinely signed out
   useEffect(() => {
     if (isLoaded && !isSignedIn) {
+      if (pendingMfaTask) return;
       router.replace("/sign-in?redirect_url=/admin");
     }
-  }, [isLoaded, isSignedIn, router]);
+  }, [isLoaded, isSignedIn, pendingMfaTask, router]);
+
+  // Enforce Clerk MFA setup task before treating user as authenticated for Admin access
+  if (isLoaded && pendingMfaTask) {
+    return (
+      <div className="flex min-h-[75vh] flex-col items-center justify-center p-6">
+        <div className="mb-4 max-w-md text-center">
+          <h1 className="text-xl font-bold text-[#012A5F]">
+            Multi-Factor Authentication Required
+          </h1>
+          <p className="mt-1 text-sm text-gray-600">
+            Complete MFA setup with an authenticator app and save your backup codes before accessing the UNIHOPE Admin Dashboard.
+          </p>
+        </div>
+        <TaskSetupMFA redirectUrlComplete="/admin" />
+        <div className="mt-4 flex items-center gap-4">
+          <SignOutButton>
+            <button
+              type="button"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-600 hover:text-gray-900 cursor-pointer"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Sign Out
+            </button>
+          </SignOutButton>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-600 hover:text-gray-900"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Return to Website
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   // Loading state while Clerk initializes, Convex verifies identity, or tab session validates
   if (!isLoaded || !isSignedIn) {

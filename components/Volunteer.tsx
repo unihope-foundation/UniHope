@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import communityGathering from "@/assets/community-gathering.svg";
-import studentsImg from "@/assets/students.svg";
 import classImg from "@/assets/class.svg";
 import {
   Clock,
@@ -397,10 +396,10 @@ export function Volunteer() {
               <div className="lg:col-span-5 w-full">
                 <div className="relative rounded-3xl border border-[#D6D6D6] bg-[#EEEDEC] w-full h-[320px] sm:h-[380px] overflow-hidden shadow-inner group">
                   <Image
-                    src={studentsImg}
-                    alt="Volunteers and students at UNIHOPE study camp"
+                    src="/images/volunteer-students.jpg"
+                    alt="UNIHOPE Foundation volunteers and community team at Chennai Primary School"
                     fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="object-cover object-[50%_25%] transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>
               </div>
